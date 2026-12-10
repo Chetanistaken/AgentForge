@@ -12,6 +12,7 @@ class AgentRequest:
     context: dict[str, Any] = field(default_factory=dict)
     metadata: dict[str, Any] = field(default_factory=dict)
     conversation_id: str | None = None
+    user_id: str | None = None
 
 
 @dataclass
