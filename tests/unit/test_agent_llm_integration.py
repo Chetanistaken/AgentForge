@@ -384,3 +384,157 @@ async def test_agent_can_recall_previously_stored_interaction() -> None:
 
     assert "I am learning Python programming." in prompt
     assert "This is a generated test response." in prompt
+
+
+@pytest.mark.asyncio
+async def test_agent_recalls_long_term_memory_across_conversations() -> None:
+    provider = FakeLLMProvider()
+    memory_manager = MemoryManager(InMemoryMemoryStore())
+
+    memory_manager.remember(
+        "The user prefers Python for backend development.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+
+    agent = ResearchAgent(
+        provider=provider,
+        memory_manager=memory_manager,
+    )
+
+    request = AgentRequest(
+        task_id="identity-1",
+        description="Help me with Python backend development.",
+        conversation_id="new-conversation",
+        user_id="user-1",
+    )
+
+    await agent.execute(request)
+
+    assert provider.last_request is not None
+    prompt = provider.last_request.messages[0].content
+
+    assert "prefers Python for backend development" in prompt
+    assert "long_term" in prompt
+
+
+@pytest.mark.asyncio
+async def test_agent_never_recalls_another_users_long_term_memory() -> None:
+    provider = FakeLLMProvider()
+    memory_manager = MemoryManager(InMemoryMemoryStore())
+
+    memory_manager.remember(
+        "Private preference belonging to user one.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+
+    agent = ResearchAgent(
+        provider=provider,
+        memory_manager=memory_manager,
+    )
+
+    request = AgentRequest(
+        task_id="identity-2",
+        description="Tell me about my private preference.",
+        conversation_id="conversation-2",
+        user_id="user-2",
+    )
+
+    await agent.execute(request)
+
+    assert provider.last_request is not None
+    prompt = provider.last_request.messages[0].content
+
+    assert "Private preference belonging to user one." not in prompt
+
+
+@pytest.mark.asyncio
+async def test_agent_does_not_recall_long_term_memory_without_user_id() -> None:
+    provider = FakeLLMProvider()
+    memory_manager = MemoryManager(InMemoryMemoryStore())
+
+    memory_manager.remember(
+        "The user likes building Python projects.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+
+    agent = ResearchAgent(
+        provider=provider,
+        memory_manager=memory_manager,
+    )
+
+    request = AgentRequest(
+        task_id="identity-3",
+        description="Help me build Python projects.",
+        conversation_id="anonymous-conversation",
+    )
+
+    await agent.execute(request)
+
+    assert provider.last_request is not None
+    prompt = provider.last_request.messages[0].content
+
+    assert "likes building Python projects" not in prompt
+
+
+@pytest.mark.asyncio
+async def test_agent_stores_short_term_memory_with_owner_id() -> None:
+    provider = FakeLLMProvider()
+    memory_manager = MemoryManager(InMemoryMemoryStore())
+
+    agent = ResearchAgent(
+        provider=provider,
+        memory_manager=memory_manager,
+    )
+
+    request = AgentRequest(
+        task_id="identity-4",
+        description="I am learning Python.",
+        conversation_id="conversation-4",
+        user_id="user-4",
+    )
+
+    await agent.execute(request)
+
+    memories = memory_manager.store.list_memories(
+        memory_type=MemoryType.SHORT_TERM,
+        conversation_id="conversation-4",
+        owner_id="user-4",
+    )
+
+    assert len(memories) == 1
+    assert memories[0].owner_id == "user-4"
+
+
+@pytest.mark.asyncio
+async def test_agent_isolates_short_term_memories_by_owner() -> None:
+    provider = FakeLLMProvider()
+    memory_manager = MemoryManager(InMemoryMemoryStore())
+
+    memory_manager.remember(
+        "Secret conversation detail for user one.",
+        memory_type=MemoryType.SHORT_TERM,
+        conversation_id="shared-conversation",
+        owner_id="user-1",
+    )
+
+    agent = ResearchAgent(
+        provider=provider,
+        memory_manager=memory_manager,
+    )
+
+    request = AgentRequest(
+        task_id="identity-5",
+        description="Tell me the secret conversation detail.",
+        conversation_id="shared-conversation",
+        user_id="user-2",
+    )
+
+    await agent.execute(request)
+
+    assert provider.last_request is not None
+    prompt = provider.last_request.messages[0].content
+
+    assert "Secret conversation detail for user one." not in prompt
