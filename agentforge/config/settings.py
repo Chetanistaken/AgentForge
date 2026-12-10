@@ -12,7 +12,7 @@ class Settings:
     api_port: int = 8000
 
     @classmethod
-    def from_environment(cls):
+    def from_environment(cls) -> "Settings":
         return cls(
             environment=os.getenv("AGENTFORGE_ENVIRONMENT", "development"),
             log_level=os.getenv("AGENTFORGE_LOG_LEVEL", "INFO"),

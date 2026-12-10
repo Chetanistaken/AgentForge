@@ -20,4 +20,11 @@ class CircularDependencyError(DependencyError):
 
 class OrchestrationError(AgentForgeError):
     """Raised when the orchestrator cannot prepare a task."""
-    
+
+
+class AgentExecutionError(AgentForgeError):
+    """Raised when an agent fails during execution."""
+
+
+class AgentNotConfiguredError(AgentExecutionError):
+    """Raised when an agent has no execution backend configured."""
