@@ -19,6 +19,7 @@ class MemoryStore(Protocol):
         self,
         memory_type: MemoryType | None = None,
         conversation_id: str | None = None,
+        owner_id: str | None = None,
     ) -> list[MemoryEntry]: ...
 
     def delete(self, memory_id: str) -> bool: ...
@@ -27,6 +28,7 @@ class MemoryStore(Protocol):
         self,
         memory_type: MemoryType | None = None,
         conversation_id: str | None = None,
+        owner_id: str | None = None,
     ) -> int: ...
 
 
@@ -58,12 +60,11 @@ class InMemoryMemoryStore:
         self,
         memory_type: MemoryType | None = None,
         conversation_id: str | None = None,
+        owner_id: str | None = None,
     ) -> list[MemoryEntry]:
-        entries = self._memories.values()
-
         return [
             deepcopy(entry)
-            for entry in entries
+            for entry in self._memories.values()
             if (
                 memory_type is None
                 or entry.memory_type == memory_type
@@ -71,6 +72,10 @@ class InMemoryMemoryStore:
             and (
                 conversation_id is None
                 or entry.conversation_id == conversation_id
+            )
+            and (
+                owner_id is None
+                or entry.owner_id == owner_id
             )
         ]
 
@@ -81,6 +86,7 @@ class InMemoryMemoryStore:
         self,
         memory_type: MemoryType | None = None,
         conversation_id: str | None = None,
+        owner_id: str | None = None,
     ) -> int:
         matching = [
             memory_id
@@ -92,6 +98,10 @@ class InMemoryMemoryStore:
             and (
                 conversation_id is None
                 or entry.conversation_id == conversation_id
+            )
+            and (
+                owner_id is None
+                or entry.owner_id == owner_id
             )
         ]
 

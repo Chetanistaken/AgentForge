@@ -19,14 +19,11 @@ class MemoryEntry:
     content: str
     memory_type: MemoryType
     conversation_id: str | None = None
+    owner_id: str | None = None
     metadata: dict[str, str] = field(default_factory=dict)
     memory_id: str = field(default_factory=lambda: str(uuid4()))
-    created_at: datetime = field(
-        default_factory=lambda: datetime.now(UTC)
-    )
-    updated_at: datetime = field(
-        default_factory=lambda: datetime.now(UTC)
-    )
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def __post_init__(self) -> None:
         if not isinstance(self.content, str) or not self.content.strip():
@@ -41,6 +38,17 @@ class MemoryEntry:
         ):
             raise MemoryValidationError(
                 "Short-term memory requires a conversation ID."
+            )
+
+        if (
+            self.owner_id is not None
+            and (
+                not isinstance(self.owner_id, str)
+                or not self.owner_id.strip()
+            )
+        ):
+            raise MemoryValidationError(
+                "Owner ID must be a non-empty string when provided."
             )
 
         if not isinstance(self.metadata, dict):

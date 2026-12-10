@@ -452,3 +452,114 @@ def test_manager_rejects_empty_conversation_id() -> None:
 
     with pytest.raises(MemoryValidationError):
         manager.get_conversation_context("   ")
+
+
+def test_memory_entry_accepts_owner_id() -> None:
+    entry = MemoryEntry(
+        content="User prefers Python.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+
+    assert entry.owner_id == "user-1"
+
+
+def test_memory_entry_rejects_blank_owner_id() -> None:
+    with pytest.raises(MemoryValidationError):
+        MemoryEntry(
+            content="User prefers Python.",
+            memory_type=MemoryType.LONG_TERM,
+            owner_id="   ",
+        )
+
+
+def test_store_filters_memories_by_owner() -> None:
+    store = InMemoryMemoryStore()
+
+    store.add(
+        MemoryEntry(
+            content="User one prefers Python.",
+            memory_type=MemoryType.LONG_TERM,
+            owner_id="user-1",
+        )
+    )
+    store.add(
+        MemoryEntry(
+            content="User two prefers Java.",
+            memory_type=MemoryType.LONG_TERM,
+            owner_id="user-2",
+        )
+    )
+
+    results = store.list_memories(owner_id="user-1")
+
+    assert len(results) == 1
+    assert results[0].owner_id == "user-1"
+    assert "Python" in results[0].content
+
+
+def test_manager_recalls_only_owner_memories() -> None:
+    manager = MemoryManager(InMemoryMemoryStore())
+
+    manager.remember(
+        "User one uses Python programming.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+    manager.remember(
+        "User two uses Python programming.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-2",
+    )
+
+    results = manager.recall(
+        query="Python programming",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+
+    assert len(results) == 1
+    assert results[0].entry.owner_id == "user-1"
+
+
+def test_json_store_persists_owner_id(tmp_path) -> None:
+    file_path = tmp_path / "memories.json"
+
+    store = JSONMemoryStore(file_path)
+
+    entry = MemoryEntry(
+        content="User prefers Python.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-123",
+    )
+
+    store.add(entry)
+
+    reloaded_store = JSONMemoryStore(file_path)
+    retrieved = reloaded_store.get(entry.memory_id)
+
+    assert retrieved is not None
+    assert retrieved.owner_id == "user-123"
+
+
+def test_manager_clear_only_removes_selected_owner() -> None:
+    manager = MemoryManager(InMemoryMemoryStore())
+
+    manager.remember(
+        "User one memory.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-1",
+    )
+    manager.remember(
+        "User two memory.",
+        memory_type=MemoryType.LONG_TERM,
+        owner_id="user-2",
+    )
+
+    removed = manager.clear(owner_id="user-1")
+
+    assert removed == 1
+    remaining = manager.store.list_memories()
+
+    assert len(remaining) == 1
+    assert remaining[0].owner_id == "user-2"

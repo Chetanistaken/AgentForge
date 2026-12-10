@@ -75,9 +75,11 @@ class JSONMemoryStore:
             "content": entry.content,
             "memory_type": entry.memory_type.value,
             "conversation_id": entry.conversation_id,
+            "owner_id": entry.owner_id,
             "metadata": entry.metadata,
             "created_at": entry.created_at.isoformat(),
             "updated_at": entry.updated_at.isoformat(),
+            
         }
 
     @staticmethod
@@ -87,6 +89,7 @@ class JSONMemoryStore:
             content=data["content"],
             memory_type=MemoryType(data["memory_type"]),
             conversation_id=data.get("conversation_id"),
+            owner_id=data.get("owner_id"),
             metadata=data.get("metadata", {}),
             created_at=datetime.fromisoformat(data["created_at"]),
             updated_at=datetime.fromisoformat(data["updated_at"]),
@@ -126,10 +129,11 @@ class JSONMemoryStore:
                     return
 
     def list_memories(
-        self,
-        memory_type: MemoryType | None = None,
-        conversation_id: str | None = None,
-    ) -> list[MemoryEntry]:
+    self,
+    memory_type: MemoryType | None = None,
+    conversation_id: str | None = None,
+    owner_id: str | None = None,
+) -> list[MemoryEntry]:
         with self._lock:
             return [
                 entry
@@ -142,6 +146,10 @@ class JSONMemoryStore:
                     conversation_id is None
                     or entry.conversation_id == conversation_id
                 )
+                and (
+                    owner_id is None
+                    or entry.owner_id == owner_id
+                    )
             ]
 
     def delete(self, memory_id: str) -> bool:
@@ -159,10 +167,11 @@ class JSONMemoryStore:
             return True
 
     def clear(
-        self,
-        memory_type: MemoryType | None = None,
-        conversation_id: str | None = None,
-    ) -> int:
+    self,
+    memory_type: MemoryType | None = None,
+    conversation_id: str | None = None,
+    owner_id: str | None = None,
+) -> int:
         with self._lock:
             entries = self._read_all()
             remaining = [
@@ -177,6 +186,10 @@ class JSONMemoryStore:
                         conversation_id is None
                         or entry.conversation_id == conversation_id
                     )
+                    and (
+                        owner_id is None
+                        or entry.owner_id == owner_id
+                        )
                 )
             ]
 

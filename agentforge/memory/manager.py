@@ -30,11 +30,13 @@ class MemoryManager:
         memory_type: MemoryType = MemoryType.LONG_TERM,
         conversation_id: str | None = None,
         metadata: dict[str, str] | None = None,
+        owner_id: str | None = None,
     ) -> MemoryEntry:
         entry = MemoryEntry(
             content=content,
             memory_type=memory_type,
             conversation_id=conversation_id,
+            owner_id=owner_id,
             metadata=metadata or {},
         )
 
@@ -56,6 +58,7 @@ class MemoryManager:
         query: str,
         memory_type: MemoryType | None = None,
         conversation_id: str | None = None,
+        owner_id: str | None = None,
         limit: int = 5,
     ) -> list[MemoryMatch]:
         if limit < 1:
@@ -64,6 +67,7 @@ class MemoryManager:
         memories = self.store.list_memories(
             memory_type=memory_type,
             conversation_id=conversation_id,
+            owner_id=owner_id,
         )
 
         return self.retriever.retrieve(query, memories, limit)
@@ -101,10 +105,12 @@ class MemoryManager:
         self,
         memory_type: MemoryType | None = None,
         conversation_id: str | None = None,
+        owner_id: str | None = None,
     ) -> int:
         return self.store.clear(
             memory_type=memory_type,
             conversation_id=conversation_id,
+            owner_id=owner_id,
         )
 
     def get_conversation_context(
