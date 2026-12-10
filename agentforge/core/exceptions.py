@@ -1,0 +1,23 @@
+class AgentForgeError(ValueError):
+    """Base exception for AgentForge errors."""
+
+
+class PlanningError(AgentForgeError):
+    """Raised when a task plan is invalid."""
+
+
+class DecompositionError(AgentForgeError):
+    """Raised when a plan cannot be converted into subtasks."""
+
+
+class DependencyError(DecompositionError):
+    """Raised when a subtask dependency is invalid."""
+
+
+class CircularDependencyError(DependencyError):
+    """Raised when subtasks contain a dependency cycle."""
+
+
+class OrchestrationError(AgentForgeError):
+    """Raised when the orchestrator cannot prepare a task."""
+    
