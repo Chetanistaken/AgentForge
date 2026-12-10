@@ -61,6 +61,5 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added security policy.
 - Added MIT License.
 
-
 [Unreleased]: https://github.com/Chetanistaken/AgentForge/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/Chetanistaken/AgentForge/releases/tag/v0.1.0
