@@ -59,3 +59,46 @@ def test_metadata_is_independent():
     task_one.metadata["source"] = "API"
 
     assert "source" not in task_two.metadata
+
+
+from agentforge.core.events import EventType
+
+
+def test_task_records_lifecycle_events():
+    task = TaskState("task-008", "Test event tracking")
+
+    task.start_planning()
+    task.start()
+    task.complete("Done")
+
+    event_types = [event.event_type for event in task.events]
+
+    assert event_types == [
+        EventType.TASK_CREATED,
+        EventType.TASK_PLANNING,
+        EventType.TASK_STARTED,
+        EventType.TASK_COMPLETED,
+    ]
+
+
+def test_failed_transition_does_not_record_event():
+    task = TaskState("task-009", "Test invalid transition")
+
+    initial_event_count = len(task.events)
+
+    with pytest.raises(ValueError):
+        task.start()
+
+    assert len(task.events) == initial_event_count
+
+
+def test_failed_task_records_error_event():
+    task = TaskState("task-010", "Test failure event")
+
+    task.start_planning()
+    task.fail("Provider unavailable")
+
+    last_event = task.events[-1]
+
+    assert last_event.event_type == EventType.TASK_FAILED
+    assert last_event.payload["error"] == "Provider unavailable"
