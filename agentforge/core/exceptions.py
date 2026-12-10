@@ -93,3 +93,23 @@ class ApprovalRequiredError(ToolError):
 
 class ToolConfigurationError(ToolError):
     """Raised when a tool is not configured correctly."""
+
+
+class MemoryErrorBase(AgentForgeError):
+    """Base exception for memory-related errors."""
+
+
+class MemoryValidationError(MemoryErrorBase):
+    """Raised when memory data is invalid."""
+
+
+class MemoryNotFoundError(MemoryErrorBase):
+    """Raised when a requested memory does not exist."""
+
+
+class DuplicateMemoryError(MemoryErrorBase):
+    """Raised when a memory ID already exists."""
+
+
+class MemoryStorageError(MemoryErrorBase):
+    """Raised when memory storage operations fail."""
