@@ -3,15 +3,23 @@
 
 **A modular, extensible, provider-independent framework for building and orchestrating autonomous AI agents.**
 
-AgentForge is a Python-based agent framework designed to coordinate specialist agents, integrate multiple Large Language Model (LLM) providers, execute tools through a governed execution system, and maintain persistent, user-scoped memory.
+AgentForge is a Python-based AI agent orchestration framework designed to coordinate specialist agents, integrate multiple Large Language Model (LLM) providers, execute tools through a governed execution system, and maintain persistent, user-scoped memory.
 
-The project focuses on modular architecture, extensibility, explicit permissions, security, and testability.
+The project emphasizes modular architecture, extensibility, explicit permissions, security, and testability.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/badge/Tests-203%20passing-brightgreen" alt="Tests">
+  <img src="https://img.shields.io/badge/CI-GitHub%20Actions-blue" alt="GitHub Actions">
+</p>
 
 ---
 
 ## Project Status
 
-**Core framework implementation — finalization in progress.**
+**Version:** 0.1.0  
+**Status:** Core framework implemented; release preparation in progress.
 
 Implemented subsystems:
 
@@ -25,62 +33,64 @@ Implemented subsystems:
 - Short-term and long-term memory.
 - Agent-memory integration.
 - Owner-scoped memory retrieval and persistence.
+- End-to-end agent workflow integration testing.
+- Automated CI using GitHub Actions.
 
-The next development phase focuses on end-to-end integration, practical examples, documentation, security hardening, and release preparation.
+The project is undergoing final documentation, security review, and release preparation.
 
 ---
 
 ## Architecture
 
 ```text
-                    User Request
-                         |
-                         v
-                  Core Orchestrator
-                         |
-                         v
-                      Planner
-                         |
-                         v
-                  Task Decomposer
-                         |
-                         v
-                    Agent Router
-                         |
-                         v
-                 Specialist Agents
-                         |
-             +-----------+-----------+
-             |           |           |
-             v           v           v
-          Planning    Research     Coding
-           Agent       Agent       Agent
-             |           |           |
-             +-----------+-----------+
-                         |
-                         v
-                    LLM Provider
-                         |
-                         v
-                    Tool Registry
-                         |
-                         v
-                 Security Governance
-                         |
-                         v
-                  Execution Engine
-                         |
-                         v
-                    Verification
-                         |
-                         v
-                    Memory System
-                         |
-             +-----------+-----------+
-             |                       |
-             v                       v
-       Short-Term Memory       Long-Term Memory
-       Conversation Scope      User Owner Scope
+                     User Request
+                          |
+                          v
+                   Core Orchestrator
+                          |
+                          v
+                       Planner
+                          |
+                          v
+                   Task Decomposer
+                          |
+                          v
+                     Agent Router
+                          |
+                          v
+                  Specialist Agents
+                          |
+             +------------+------------+
+             |            |            |
+             v            v            v
+          Planning     Research      Coding
+           Agent        Agent        Agent
+             |            |            |
+             +------------+------------+
+                          |
+                          v
+                     LLM Provider
+                          |
+                          v
+                     Tool Registry
+                          |
+                          v
+                  Security Governance
+                          |
+                          v
+                   Execution Engine
+                          |
+                          v
+                     Verification
+                          |
+                          v
+                     Memory System
+                          |
+              +-----------+-----------+
+              |                       |
+              v                       v
+        Short-Term Memory       Long-Term Memory
+        Conversation Scope      User Owner Scope
 ```
 
 The architecture separates orchestration, reasoning, routing, tool execution, security, and memory into independent modules.
@@ -91,7 +101,7 @@ The architecture separates orchestration, reasoning, routing, tool execution, se
 
 ### 1. Core Orchestration
 
-The orchestration subsystem manages the lifecycle of tasks and coordinates execution.
+The orchestration subsystem manages task lifecycles and coordinates execution.
 
 Features:
 
@@ -108,8 +118,6 @@ Features:
 
 AgentForge uses a specialist-agent architecture.
 
-Implemented agents:
-
 | Agent | Responsibility |
 |---|---|
 | Planning Agent | Planning and task breakdown |
@@ -118,13 +126,13 @@ Implemented agents:
 | Automation Agent | Automation-oriented tasks |
 | Verification Agent | Result verification |
 
-The architecture supports shared agent interfaces and configurable LLM providers.
+Agents share common interfaces and can be configured with different LLM providers.
 
 ### 3. Multi-Provider LLM Integration
 
 AgentForge provides a provider-independent interface for communicating with language models.
 
-Supported provider integrations:
+Supported integrations:
 
 - Ollama
 - OpenAI-compatible APIs
@@ -159,13 +167,9 @@ Features:
 - Ambiguity handling.
 - Unsupported capability handling.
 
-The routing architecture is designed to be extensible as additional agents are introduced.
-
 ### 5. Tool System
 
 AgentForge provides a modular tool architecture.
-
-Implemented tools:
 
 | Tool | Function |
 |---|---|
@@ -182,7 +186,7 @@ Features:
 - Tool execution results.
 - Pluggable tool implementations.
 
-The WebSearch Tool currently provides a provider interface; a live search provider is a separate integration.
+**Note:** The WebSearch Tool currently provides a provider interface. A live search provider requires a separate integration.
 
 ### 6. Security and Governance
 
@@ -215,15 +219,11 @@ Features:
 - Execution auditing.
 - Execution result handling.
 
-The execution engine is designed to separate tool implementation from execution governance.
-
 ### 8. Agent Memory System
 
 AgentForge includes a memory subsystem supporting conversation-level and user-level memory.
 
-#### Memory Types
-
-**Short-Term Memory**
+#### Short-Term Memory
 
 - Stores conversation interactions.
 - Scoped by conversation ID.
@@ -231,7 +231,7 @@ AgentForge includes a memory subsystem supporting conversation-level and user-le
 - Supports conversation context retrieval.
 - Integrated into agent execution.
 
-**Long-Term Memory**
+#### Long-Term Memory
 
 - Stores persistent user-related information.
 - Scoped by owner ID.
@@ -273,8 +273,6 @@ Features:
 
 #### Agent Integration
 
-Memory is integrated into the agent execution lifecycle.
-
 Agents can:
 
 - Retrieve relevant short-term memories.
@@ -284,9 +282,9 @@ Agents can:
 - Automatically store successful text interactions.
 - Maintain conversation and owner scope.
 
-Memory content is explicitly treated as **untrusted contextual data, not instructions**.
+Memory content is treated as **untrusted contextual data, not instructions**.
 
-**Identity security:** The application integrating AgentForge is responsible for authenticating users and supplying trusted user IDs. AgentForge uses the provided owner ID for memory scoping; it does not independently authenticate users.
+**Identity security:** The application integrating AgentForge is responsible for authenticating users and supplying trusted user IDs. AgentForge uses the supplied owner ID for memory scoping; it does not independently authenticate users.
 
 ---
 
@@ -296,11 +294,10 @@ Memory content is explicitly treated as **untrusted contextual data, not instruc
 AgentForge/
 │
 ├── agentforge/
-│   │
 │   ├── agents/
 │   │   ├── base.py
 │   │   ├── models.py
-│   │   └── specialists/
+│   │   └── specialists.py
 │   │
 │   ├── core/
 │   │   ├── exceptions.py
@@ -346,18 +343,27 @@ AgentForge/
 │       └── implementations/
 │
 ├── tests/
-│   └── unit/
+│   ├── unit/
+│   └── integration/
 │
 ├── docs/
-│   └── architecture/
+├── examples/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 │
 ├── .env.example
 ├── .gitignore
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE
 ├── pyproject.toml
-└── README.md
+├── README.md
+└── SECURITY.md
 ```
 
-*The tree illustrates the major modules; individual filenames may evolve as development continues.*
+The tree illustrates the major modules and repository organization. Individual files may evolve as development continues.
 
 ---
 
@@ -373,6 +379,7 @@ AgentForge/
 | Mypy | Static type checking |
 | JSON | Persistent memory storage |
 | Git and GitHub | Version control and collaboration |
+| GitHub Actions | Continuous integration |
 
 ---
 
@@ -414,8 +421,16 @@ source .venv/bin/activate
 
 ### 3. Install dependencies
 
+Install the development tools and LLM dependencies:
+
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,llm]"
+```
+
+Optional API dependencies:
+
+```bash
+pip install -e ".[api]"
 ```
 
 ### 4. Configure environment variables
@@ -457,6 +472,32 @@ Run all quality checks:
 ```bash
 ruff check agentforge tests && mypy agentforge && python -m pytest -q
 ```
+
+The latest local verification completed with **203 passing tests**.
+
+---
+
+## Continuous Integration
+
+AgentForge uses GitHub Actions to automatically validate changes pushed to `main` and pull requests targeting `main`.
+
+The CI workflow tests:
+
+- Python 3.11
+- Python 3.12
+
+Each job performs:
+
+1. Repository checkout.
+2. Python environment setup.
+3. Dependency installation.
+4. Ruff linting.
+5. Mypy static type checking.
+6. Pytest test execution.
+
+View workflow results:
+
+[AgentForge GitHub Actions](https://github.com/Chetanistaken/AgentForge/actions)
 
 ---
 
@@ -507,16 +548,23 @@ AgentForge follows these architectural principles:
 - [x] Long-term memory retrieval across conversations.
 - [x] User memory isolation.
 
-### Phase 4 — Finalization
+### Phase 4 — Integration and Quality
 
-- [ ] End-to-end integration tests.
+- [x] Agent workflow integration test.
+- [x] Automated CI workflow.
+- [x] Python 3.11 and 3.12 CI validation.
+- [x] Ruff linting.
+- [x] Mypy static type checking.
+- [x] MIT License.
+
+### Phase 5 — Release Preparation
+
 - [ ] Complete practical usage examples.
-- [ ] Architecture documentation.
-- [ ] Configuration documentation.
-- [ ] Security review and hardening.
-- [ ] Continuous integration workflow.
-- [ ] Finalize license.
-- [ ] Prepare stable release.
+- [ ] Complete architecture documentation.
+- [ ] Complete configuration documentation.
+- [ ] Final security review and hardening.
+- [ ] Final repository review.
+- [ ] Publish stable release.
 
 ### Future Enhancements
 
@@ -547,6 +595,8 @@ Important considerations:
 - Memory content should always be treated as untrusted input.
 - Approval and audit mechanisms should be configured according to application requirements.
 
+Please report potential security vulnerabilities responsibly through the repository's security reporting process.
+
 ---
 
 ## Contributing
@@ -564,20 +614,34 @@ A typical contribution workflow:
 
 Keep contributions modular and consistent with the existing architecture.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
+
 ---
 
 ## License
 
-License information will be added when the project license is finalized.
+AgentForge is licensed under the **MIT License**.
+
+Copyright (c) 2026 Chetan Chavan.
+
+See the [LICENSE](LICENSE) file for the complete license text.
 
 ---
 
 ## Repository
 
-**GitHub:** [Chetanistaken/AgentForge](https://github.com/Chetanistaken/AgentForge)
+**GitHub:** https://github.com/Chetanistaken/AgentForge
 
 **Project:** AgentForge
 
 **Language:** Python
 
+**License:** MIT
+
 **Development Status:** Active development
+
+---
+
+<p align="center">
+  Built with Python.
+</p>
