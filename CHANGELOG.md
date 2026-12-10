@@ -6,6 +6,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
 ### Added
 
 - Initial AgentForge project structure and Python package configuration.
@@ -59,10 +61,6 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added security policy.
 - Added MIT License.
 
-## Release Notes
-
-AgentForge is currently being prepared for its first release, `0.1.0`.
-
-The project is under active development. Security controls are foundational and have not yet undergone a complete production security assessment.
 
 [Unreleased]: https://github.com/Chetanistaken/AgentForge/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Chetanistaken/AgentForge/releases/tag/v0.1.0
