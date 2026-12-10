@@ -1,3 +1,4 @@
+
 class AgentForgeError(ValueError):
     """Base exception for AgentForge errors."""
 
@@ -28,7 +29,8 @@ class AgentExecutionError(AgentForgeError):
 
 class AgentNotConfiguredError(AgentExecutionError):
     """Raised when an agent has no execution backend configured."""
-    
+
+
 class LLMError(AgentForgeError):
     """Base exception for language model errors."""
 
@@ -38,8 +40,7 @@ class LLMConfigurationError(LLMError):
 
 
 class LLMRequestError(LLMError):
-    """Raised when an LLM request fails."""    
-
+    """Raised when an LLM request fails."""
 
 
 class AgentRoutingError(AgentForgeError):
@@ -61,6 +62,34 @@ class NoSuitableAgentError(AgentRoutingError):
 class AmbiguousAgentError(AgentRoutingError):
     """Raised when multiple agents are equally suitable for a task."""
 
-    
+
+class ToolError(AgentForgeError):
+    """Base exception for tool-related errors."""
 
 
+class ToolValidationError(ToolError):
+    """Raised when tool arguments are invalid."""
+
+
+class ToolNotFoundError(ToolError):
+    """Raised when a requested tool is not registered."""
+
+
+class DuplicateToolError(ToolError):
+    """Raised when a tool with the same name is already registered."""
+
+
+class ToolExecutionError(ToolError):
+    """Raised when a tool fails during execution."""
+
+
+class ToolPermissionError(ToolError):
+    """Raised when a tool execution is not permitted."""
+
+
+class ApprovalRequiredError(ToolError):
+    """Raised when a tool requires approval before execution."""
+
+
+class ToolConfigurationError(ToolError):
+    """Raised when a tool is not configured correctly."""
