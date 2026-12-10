@@ -28,3 +28,14 @@ class AgentExecutionError(AgentForgeError):
 
 class AgentNotConfiguredError(AgentExecutionError):
     """Raised when an agent has no execution backend configured."""
+    
+class LLMError(AgentForgeError):
+    """Base exception for language model errors."""
+
+
+class LLMConfigurationError(LLMError):
+    """Raised when an LLM provider is configured incorrectly."""
+
+
+class LLMRequestError(LLMError):
+    """Raised when an LLM request fails."""    
