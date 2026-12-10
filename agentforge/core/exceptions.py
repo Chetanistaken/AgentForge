@@ -39,3 +39,28 @@ class LLMConfigurationError(LLMError):
 
 class LLMRequestError(LLMError):
     """Raised when an LLM request fails."""    
+
+
+
+class AgentRoutingError(AgentForgeError):
+    """Base exception for agent routing errors."""
+
+
+class AgentNotFoundError(AgentRoutingError):
+    """Raised when a requested agent is not registered."""
+
+
+class DuplicateAgentError(AgentRoutingError):
+    """Raised when an agent with the same name is already registered."""
+
+
+class NoSuitableAgentError(AgentRoutingError):
+    """Raised when no registered agent supports the required capabilities."""
+
+
+class AmbiguousAgentError(AgentRoutingError):
+    """Raised when multiple agents are equally suitable for a task."""
+
+    
+
+
